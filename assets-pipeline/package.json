@@ -1,0 +1,24 @@
+{
+  "name": "bloom-assets-pipeline",
+  "private": true,
+  "description": "Flower asset pipeline for the 3D bouquet builder (Phase 8): validate, LODs, meshopt, KTX2, manifest + budget check. NOT a pnpm workspace package: run `npm install` in this folder (own package-lock.json). `budget` needs no install.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node pipeline.mjs build",
+    "build:geometry": "node pipeline.mjs build --skip-textures",
+    "validate": "node pipeline.mjs validate",
+    "budget": "node pipeline.mjs budget",
+    "selftest": "node pipeline.mjs selftest",
+    "compress": "node compress.mjs",
+    "inspect": "npx --yes @gltf-transform/cli inspect"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "meshoptimizer": "1.3.0"
+  }
+}

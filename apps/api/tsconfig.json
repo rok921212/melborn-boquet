@@ -1,0 +1,9 @@
+{
+  "extends": "@bloom/config/tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "declaration": false,
+    "types": ["node"]
+  },
+  "include": ["src", "prisma", "scripts", "prisma.config.ts", "tsup.config.ts", "vitest.config.ts"]
+}

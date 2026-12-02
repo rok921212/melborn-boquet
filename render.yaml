@@ -1,0 +1,68 @@
+# Render Blueprint for the bloom API (Express + Prisma).
+# The web app deploys to Vercel and the database lives on Neon/Supabase (Sydney); see DEPLOYMENT.md.
+#
+# Render has no Sydney region: Singapore is the closest (~90 ms to Melbourne). If latency matters,
+# run the same commands on Fly.io (region `syd`) or a Sydney VPS instead.
+services:
+  - type: web
+    name: bloom-api
+    runtime: node
+    region: singapore
+    plan: starter
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /health
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/**
+        - pnpm-lock.yaml
+        - package.json
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @bloom/api build
+    # Runs before each new version goes live; a failed migration stops the deploy.
+    preDeployCommand: pnpm --filter @bloom/api exec prisma migrate deploy
+    startCommand: pnpm --filter @bloom/api start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "24"
+      - key: BUSINESS_TIMEZONE
+        value: Australia/Melbourne
+      - key: RUN_JOBS
+        value: "true"
+      - key: SESSION_SECRET
+        generateValue: true
+      # --- set these in the Render dashboard (sync: false = not stored in this file) ---
+      - key: DATABASE_URL # Neon/Supabase ap-southeast-2, pooled connection string, sslmode=require
+        sync: false
+      - key: WEB_ORIGIN # https://www.bloom.com.au
+        sync: false
+      - key: API_PUBLIC_URL # https://api.bloom.com.au
+        sync: false
+      - key: COOKIE_DOMAIN # .bloom.com.au
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM # "Bloom <orders@bloom.com.au>"
+        sync: false
+      - key: SHOP_EMAIL
+        sync: false
+      - key: STORAGE_BUCKET
+        sync: false
+      - key: STORAGE_ACCESS_KEY
+        sync: false
+      - key: STORAGE_SECRET_KEY
+        sync: false
+      - key: STORAGE_ENDPOINT # https://<account>.r2.cloudflarestorage.com
+        sync: false
+      - key: STORAGE_REGION
+        value: auto
+      - key: STORAGE_PUBLIC_URL # https://assets.bloom.com.au
+        sync: false
+      - key: SENTRY_DSN
+        sync: false

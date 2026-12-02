@@ -1,0 +1,378 @@
+// All money is integer cents (AUD, GST-inclusive). All timestamps are UTC.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum SizeClass {
+  FOCAL
+  MEDIUM
+  SMALL
+  FILLER
+  GREENERY
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  IN_PREPARATION
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum ItemType {
+  PRODUCT
+  CUSTOM_DESIGN
+  ADDON
+}
+
+// ---------- Users ----------
+
+model User {
+  id            String       @id @default(cuid())
+  email         String       @unique
+  emailVerified DateTime?
+  passwordHash  String?
+  name          String?
+  phone         String?
+  role          Role         @default(CUSTOMER)
+  sessions      Session[]
+  addresses     Address[]
+  orders        Order[]
+  designs       Design[]
+  tokens        EmailToken[]
+  createdAt     DateTime     @default(now())
+}
+
+enum TokenType {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+/// Single-use email link tokens; only the sha256 hash is stored.
+model EmailToken {
+  id        String    @id // sha256 of the token sent by email
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      TokenType
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model Session {
+  id        String   @id // sha256 of the random token in the cookie
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Address {
+  id       String  @id @default(cuid())
+  userId   String
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label    String? // "Mum's place"
+  name     String
+  line1    String
+  line2    String?
+  suburb   String
+  postcode String
+  state    String  @default("VIC")
+  phone    String?
+  lat      Float? // drop-off pin (WGS84)
+  lng      Float?
+  placeId  String? // geocoder place id the pin started from
+
+  @@index([userId])
+}
+
+// ---------- Catalogue ----------
+
+model Product {
+  id          String        @id @default(cuid())
+  slug        String        @unique
+  name        String
+  description String
+  images      String[]
+  occasions   String[]
+  colours     String[]
+  flowerTypes String[]
+  featured    Boolean       @default(false)
+  active      Boolean       @default(true)
+  sizes       ProductSize[]
+  createdAt   DateTime      @default(now())
+}
+
+model ProductSize {
+  id         String  @id @default(cuid())
+  productId  String
+  product    Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name       String // Standard / Deluxe / Grand
+  priceCents Int
+  stock      Int? // null = made to order
+  sortOrder  Int     @default(0)
+
+  @@index([productId])
+}
+
+model FlowerType {
+  id              String          @id @default(cuid())
+  name            String          @unique
+  modelUrl        String // v1 low-poly model; used as LOD2 when lod2Url is empty
+  // Phase 8: realistic assets (all optional; the builder falls back to procedural flowers)
+  lod0Url         String? // High tier, 25–40k tris
+  lod1Url         String? // Balanced tier, 8–15k tris
+  lod2Url         String? // Low tier / first paint, 2–5k tris
+  normalMapUrl    String? // shared by all colour variants
+  roughnessMapUrl String?
+  aoMapUrl        String?
+  thicknessMapUrl String? // petal translucency
+  maskMapUrl      String? // hue-shift mask (white = petal, black = keep, e.g. sepals)
+  variants        FlowerVariant[]
+}
+
+model FlowerVariant {
+  id           String     @id @default(cuid())
+  flowerTypeId String
+  flowerType   FlowerType @relation(fields: [flowerTypeId], references: [id])
+  colourName   String
+  colourHex    String
+  sizeClass    SizeClass
+  priceCents   Int
+  stock        Int        @default(0)
+  lowStockAt   Int        @default(10)
+  active       Boolean    @default(true)
+  albedoUrl    String? // per-colour base-colour texture (KTX2/WebP)
+  hueShiftDeg  Int? // alternative to albedoUrl: hue-shift the type's base albedo through the mask
+
+  @@unique([flowerTypeId, colourName])
+}
+
+model BouquetTemplate {
+  id             String  @id @default(cuid())
+  name           String
+  baseModelUrl   String
+  slots          Json // Slot[] (validated with SlotListSchema)
+  minStems       Int
+  maxStems       Int
+  basePriceCents Int
+  active         Boolean @default(true)
+}
+
+model WrapOption {
+  id         String  @id @default(cuid())
+  name       String
+  colourHex  String
+  textureUrl String?
+  priceCents Int     @default(0)
+  active     Boolean @default(true)
+}
+
+model RibbonOption {
+  id         String  @id @default(cuid())
+  name       String
+  colourHex  String
+  priceCents Int     @default(0)
+  active     Boolean @default(true)
+}
+
+model Addon {
+  id         String  @id @default(cuid())
+  name       String
+  image      String?
+  priceCents Int
+  stock      Int?
+  active     Boolean @default(true)
+}
+
+model Design {
+  id           String   @id @default(cuid())
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id])
+  data         Json // Design JSON (validated with DesignSchema)
+  priceCents   Int // server-calculated at save time, re-checked at checkout
+  thumbnailUrl String?
+  name         String?
+  saved        Boolean  @default(false) // listed under the account's saved designs
+  shareToken   String   @unique @default(cuid())
+  createdAt    DateTime @default(now())
+}
+
+// ---------- Delivery ----------
+
+model DeliveryZone {
+  id        String   @id @default(cuid())
+  name      String // "Inner East"
+  postcodes String[]
+  feeCents  Int
+  active    Boolean  @default(true)
+  polygon   Json? // GeoJSON Polygon | MultiPolygon (WGS84). null = postcode-only zone
+  colourHex String   @default("#E8A0B4") // shading on the public map
+}
+
+/// Geocoder results cached by place id (cost + rate-limit protection).
+model GeocodeCache {
+  placeId   String   @id
+  data      Json // { lat, lng, postcode, suburb, formatted }
+  createdAt DateTime @default(now())
+}
+
+model DeliverySlot {
+  id        String  @id @default(cuid())
+  label     String // "9am – 12pm"
+  startTime String // "09:00" Melbourne local
+  endTime   String // "12:00"
+  capacity  Int // max orders per slot per day
+  weekdays  Int[] // 1=Mon … 7=Sun
+  active    Boolean @default(true)
+  orders    Order[]
+}
+
+model BlackoutDate {
+  id     String   @id @default(cuid())
+  date   DateTime @unique @db.Date
+  reason String?
+}
+
+/// Busy days (Valentine's, Mother's Day): extra slot capacity and/or a delivery surcharge.
+model PeakDay {
+  id             String   @id @default(cuid())
+  date           DateTime @unique @db.Date
+  name           String?
+  extraCapacity  Int      @default(0)
+  surchargeCents Int      @default(0)
+}
+
+/// Single-row shop settings editable by the admin.
+model ShopSettings {
+  id                Int     @id @default(1)
+  businessName      String
+  abn               String?
+  address           String?
+  emailFrom         String?
+  sameDayCutoff     String  @default("13:00") // Melbourne local time
+  maxDaysAhead      Int     @default(30)
+  phone             String?
+  shopEmail         String? // where new-order and low-stock alerts go
+  openingHours      String?
+  lowStockSummaryOn String? // YYYY-MM-DD the last low-stock summary was sent
+}
+
+// ---------- Orders ----------
+
+model Order {
+  id          String      @id @default(cuid())
+  orderNumber Int         @unique @default(autoincrement())
+  accessToken String      @unique // random, unguessable guest tracking token
+  userId      String?
+  user        User?       @relation(fields: [userId], references: [id])
+  status      OrderStatus @default(PENDING_PAYMENT)
+
+  buyerName  String
+  buyerEmail String
+  buyerPhone String
+
+  recipientName  String
+  recipientPhone String
+  addressLine1   String
+  addressLine2   String?
+  suburb         String
+  postcode       String
+  deliveryNotes  String?
+  deliveryDate   DateTime     @db.Date
+  deliverySlotId String
+  deliverySlot   DeliverySlot @relation(fields: [deliverySlotId], references: [id])
+  cardMessage    String?
+
+  subtotalCents      Int
+  deliveryFeeCents   Int
+  discountCents      Int     @default(0)
+  totalCents         Int
+  gstCents           Int // = round(totalCents / 11)
+  couponCode         String?
+  refundedCents      Int     @default(0)
+  peakSurchargeCents Int     @default(0) // included in deliveryFeeCents
+  deliveryZoneName   String?
+  needsAttention     Boolean @default(false) // e.g. stock went negative after payment
+
+  // Phase 9: drop-off pin. deliveryZoneName (above) is the zone-name snapshot.
+  deliveryLat    Float?
+  deliveryLng    Float?
+  geocodePlaceId String?
+  pinAdjusted    Boolean @default(false) // customer moved the pin from the geocoded point
+  pinDriftMetres Int?
+  zoneId         String? // zone resolved at checkout (snapshot, no FK)
+
+  stripePaymentIntentId String?      @unique
+  items                 OrderItem[]
+  events                OrderEvent[]
+  createdAt             DateTime     @default(now())
+  paidAt                DateTime?
+
+  @@index([buyerEmail])
+  @@index([deliveryDate, deliverySlotId])
+  @@index([status])
+}
+
+model OrderItem {
+  id             String   @id @default(cuid())
+  orderId        String
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  type           ItemType
+  productSizeId  String?
+  designId       String?
+  addonId        String?
+  nameSnapshot   String // copy of name at purchase time
+  dataSnapshot   Json? // copy of design JSON at purchase time
+  unitPriceCents Int
+  quantity       Int
+
+  @@index([orderId])
+}
+
+model OrderEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  type      String // "STATUS_CHANGED", "REFUNDED", "NOTE"
+  data      Json?
+  actorId   String?
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
+}
+
+model Coupon {
+  id               String    @id @default(cuid())
+  code             String    @unique
+  percentOff       Int?
+  amountOffCents   Int?
+  minSubtotalCents Int?
+  expiresAt        DateTime?
+  maxUses          Int?
+  uses             Int       @default(0)
+  active           Boolean   @default(true)
+}
+
+model StripeEvent {
+  id          String   @id // Stripe event id (evt_...)
+  type        String
+  processedAt DateTime @default(now())
+}

@@ -1,0 +1,49 @@
+- generic [active] [ref=f9e1]:
+  - banner [ref=f9e2]:
+    - link "Skip to content" [ref=f9e3] [cursor=pointer]:
+      - /url: "#main"
+    - navigation "Main" [ref=f9e4]:
+      - link "bloom." [ref=f9e5] [cursor=pointer]:
+        - /url: /
+      - generic [ref=f9e6]:
+        - link "Shop" [ref=f9e7] [cursor=pointer]:
+          - /url: /shop
+        - link "Design your own" [ref=f9e8] [cursor=pointer]:
+          - /url: /builder
+        - link "Sign in to your account" [ref=f9e9] [cursor=pointer]:
+          - /url: /account/login
+          - text: Sign in
+        - button "Open cart, 3 items" [ref=f9e10]:
+          - generic [ref=f9e14]: Cart
+          - generic [ref=f9e15]: "3"
+  - main [ref=f9e17]:
+    - generic [ref=f9e18]:
+      - heading "Design your own bouquet" [level=1] [ref=f9e19]
+      - paragraph [ref=f9e20]: Pick a shape, then drag flowers into the bouquet — or tap a flower and tap a glowing slot. Rotate the view to see it from every side. Our Melbourne florists hand-make exactly what you design.
+  - contentinfo [ref=f9e28]:
+    - generic [ref=f9e29]:
+      - generic [ref=f9e30]:
+        - paragraph [ref=f9e31]: bloom.
+        - paragraph [ref=f9e32]: Fresh bouquets, hand-made in Melbourne and delivered across the city.
+        - paragraph [ref=f9e33]: ABN 00 000 000 000
+      - navigation "Shop" [ref=f9e34]:
+        - paragraph [ref=f9e35]: Shop
+        - link "All bouquets" [ref=f9e36] [cursor=pointer]:
+          - /url: /shop
+        - link "Design your own" [ref=f9e37] [cursor=pointer]:
+          - /url: /builder
+        - link "Delivery information" [ref=f9e38] [cursor=pointer]:
+          - /url: /delivery
+        - link "Your account" [ref=f9e39] [cursor=pointer]:
+          - /url: /account
+      - navigation "Legal" [ref=f9e40]:
+        - paragraph [ref=f9e41]: The fine print
+        - link "Terms & conditions" [ref=f9e42] [cursor=pointer]:
+          - /url: /terms
+        - link "Refunds & substitutions" [ref=f9e43] [cursor=pointer]:
+          - /url: /refunds
+        - link "Privacy policy" [ref=f9e44] [cursor=pointer]:
+          - /url: /privacy
+    - paragraph [ref=f9e45]: Prices in AUD and include GST. Flowers may be substituted with similar ones of equal or greater value.
+  - button "Open Next.js Dev Tools" [ref=f9e51] [cursor=pointer]
+  - alert [ref=f9e55]

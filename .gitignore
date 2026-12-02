@@ -1,0 +1,16 @@
+node_modules/
+.turbo/
+dist/
+.next/
+coverage/
+.env
+.env.local
+.env.*.local
+*.log
+.pgdata/
+apps/api/uploads/
+test-results/
+playwright-report/
+next-env.d.ts
+**/src/generated/
+.neon

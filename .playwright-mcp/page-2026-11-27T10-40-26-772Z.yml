@@ -1,0 +1,82 @@
+- generic [active] [ref=f7e1]:
+  - banner [ref=f7e2]:
+    - link "Skip to content" [ref=f7e3] [cursor=pointer]:
+      - /url: "#main"
+    - navigation "Main" [ref=f7e4]:
+      - link "bloom." [ref=f7e5] [cursor=pointer]:
+        - /url: /
+      - generic [ref=f7e6]:
+        - link "Shop" [ref=f7e7] [cursor=pointer]:
+          - /url: /shop
+        - link "Design your own" [ref=f7e8] [cursor=pointer]:
+          - /url: /builder
+        - link "Sign in to your account" [ref=f7e9] [cursor=pointer]:
+          - /url: /account/login
+          - text: Sign in
+        - button "Open cart, 3 items" [ref=f7e10]:
+          - generic [ref=f7e14]: Cart
+          - generic [ref=f7e15]: "3"
+  - generic [ref=f7e17]:
+    - complementary [ref=f7e18]:
+      - navigation "Admin" [ref=f7e19]:
+        - paragraph [ref=f7e20]: Shop admin
+        - list [ref=f7e21]:
+          - listitem [ref=f7e22]:
+            - link "Overview" [ref=f7e23] [cursor=pointer]:
+              - /url: /admin
+          - listitem [ref=f7e24]:
+            - link "Orders" [ref=f7e25] [cursor=pointer]:
+              - /url: /admin/orders
+          - listitem [ref=f7e26]:
+            - link "Delivery run" [ref=f7e27] [cursor=pointer]:
+              - /url: /admin/delivery-run
+          - listitem [ref=f7e28]:
+            - link "Products" [ref=f7e29] [cursor=pointer]:
+              - /url: /admin/products
+          - listitem [ref=f7e30]:
+            - link "Builder catalogue" [ref=f7e31] [cursor=pointer]:
+              - /url: /admin/catalogue
+          - listitem [ref=f7e32]:
+            - link "Stock" [ref=f7e33] [cursor=pointer]:
+              - /url: /admin/stock
+          - listitem [ref=f7e34]:
+            - link "Delivery" [ref=f7e35] [cursor=pointer]:
+              - /url: /admin/delivery
+          - listitem [ref=f7e36]:
+            - link "Coupons" [ref=f7e37] [cursor=pointer]:
+              - /url: /admin/coupons
+          - listitem [ref=f7e38]:
+            - link "Customers" [ref=f7e39] [cursor=pointer]:
+              - /url: /admin/customers
+          - listitem [ref=f7e40]:
+            - link "Settings" [ref=f7e41] [cursor=pointer]:
+              - /url: /admin/settings
+    - main [ref=f7e42]:
+      - paragraph [ref=f7e43]: Checking your account…
+  - contentinfo [ref=f7e44]:
+    - generic [ref=f7e45]:
+      - generic [ref=f7e46]:
+        - paragraph [ref=f7e47]: bloom.
+        - paragraph [ref=f7e48]: Fresh bouquets, hand-made in Melbourne and delivered across the city.
+        - paragraph [ref=f7e49]: ABN 00 000 000 000
+      - navigation "Shop" [ref=f7e50]:
+        - paragraph [ref=f7e51]: Shop
+        - link "All bouquets" [ref=f7e52] [cursor=pointer]:
+          - /url: /shop
+        - link "Design your own" [ref=f7e53] [cursor=pointer]:
+          - /url: /builder
+        - link "Delivery information" [ref=f7e54] [cursor=pointer]:
+          - /url: /delivery
+        - link "Your account" [ref=f7e55] [cursor=pointer]:
+          - /url: /account
+      - navigation "Legal" [ref=f7e56]:
+        - paragraph [ref=f7e57]: The fine print
+        - link "Terms & conditions" [ref=f7e58] [cursor=pointer]:
+          - /url: /terms
+        - link "Refunds & substitutions" [ref=f7e59] [cursor=pointer]:
+          - /url: /refunds
+        - link "Privacy policy" [ref=f7e60] [cursor=pointer]:
+          - /url: /privacy
+    - paragraph [ref=f7e61]: Prices in AUD and include GST. Flowers may be substituted with similar ones of equal or greater value.
+  - button "Open Next.js Dev Tools" [ref=f7e67] [cursor=pointer]
+  - alert [ref=f7e71]

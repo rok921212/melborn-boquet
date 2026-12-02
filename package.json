@@ -1,0 +1,28 @@
+{
+  "name": "bloom",
+  "private": true,
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "db:start": "pnpm --filter @bloom/api db:start",
+    "db:migrate": "pnpm --filter @bloom/api db:migrate",
+    "db:seed": "pnpm --filter @bloom/api db:seed",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2",
+    "turbo": "^2.5.8",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.11",
+    "@neon/env": "^2.1.13"
+  }
+}

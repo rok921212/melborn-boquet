@@ -1,0 +1,130 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: bloom
+          POSTGRES_PASSWORD: bloom
+          POSTGRES_DB: bloom
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U bloom"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://bloom:bloom@localhost:5432/bloom
+      WEB_ORIGIN: http://localhost:3000
+      SESSION_SECRET: ci-only-session-secret-not-real
+      SEED_ADMIN_PASSWORD: ci-only-admin-password
+      NEXT_PUBLIC_API_URL: http://localhost:4000/v1
+      # No background jobs in tests; no Stripe/Resend/R2 keys → dev payment mode, logged emails, local uploads.
+      RUN_JOBS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - name: Flower asset budgets (PROJECT_PLAN_v2 §8.5)
+        # Node built-ins only, so no `npm install` in assets-pipeline/ is needed.
+        run: |
+          for m in assets-pipeline/output/manifest.json assets-pipeline/manifest.json; do
+            if [ -f "$m" ]; then
+              node assets-pipeline/pipeline.mjs budget "$m"
+              exit $?
+            fi
+          done
+          echo "::notice title=Asset budgets::No assets manifest committed (assets-pipeline/output/manifest.json); skipping the budget check."
+      - name: Migrate + seed test database
+        working-directory: apps/api
+        run: pnpm exec prisma migrate deploy && pnpm db:seed
+      - run: pnpm test
+      - run: pnpm build
+
+  e2e:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: bloom
+          POSTGRES_PASSWORD: bloom
+          POSTGRES_DB: bloom
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U bloom"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      CI: "true"
+      DATABASE_URL: postgresql://bloom:bloom@localhost:5432/bloom
+      WEB_ORIGIN: http://localhost:3000
+      API_PUBLIC_URL: http://localhost:4000
+      SESSION_SECRET: ci-only-session-secret-not-real
+      SEED_ADMIN_EMAIL: admin@bloom.local
+      SEED_ADMIN_PASSWORD: ci-only-admin-password
+      NEXT_PUBLIC_API_URL: http://localhost:4000/v1
+      RUN_JOBS: "false"
+      # Deliberately no STRIPE_SECRET_KEY: the API runs in dev payment mode and checkout uses
+      # "Simulate payment". STRIPE_* / RESEND_API_KEY / STORAGE_* stay unset.
+      E2E_ADMIN_EMAIL: admin@bloom.local
+      E2E_ADMIN_PASSWORD: ci-only-admin-password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Migrate + seed
+        working-directory: apps/api
+        run: pnpm exec prisma migrate deploy && pnpm db:seed
+
+      - name: Build web
+        run: pnpm --filter @bloom/web build
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install Playwright Chromium
+        run: pnpm --filter @bloom/web exec playwright install --with-deps chromium
+
+      - name: Run E2E
+        # playwright.config.ts starts the API with NODE_ENV=test (rate limits skipped,
+        # dev payments still on because there is no Stripe key); the web app runs `next start`.
+        run: pnpm --filter @bloom/web e2e
+
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+          retention-days: 14

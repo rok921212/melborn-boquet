@@ -1,0 +1,4 @@
+raw/
+out/
+output/*
+!output/manifest.json

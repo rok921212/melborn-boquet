@@ -1,0 +1,64 @@
+- generic [active] [ref=f5e1]:
+  - banner [ref=f5e2]:
+    - link "Skip to content" [ref=f5e3] [cursor=pointer]:
+      - /url: "#main"
+    - navigation "Main" [ref=f5e4]:
+      - link "bloom." [ref=f5e5] [cursor=pointer]:
+        - /url: /
+      - generic [ref=f5e6]:
+        - link "Shop" [ref=f5e7] [cursor=pointer]:
+          - /url: /shop
+        - link "Design your own" [ref=f5e8] [cursor=pointer]:
+          - /url: /builder
+        - link "Sign in to your account" [ref=f5e9] [cursor=pointer]:
+          - /url: /account/login
+          - text: Sign in
+        - button "Open cart, 3 items" [ref=f5e10]:
+          - generic [ref=f5e14]: Cart
+          - generic [ref=f5e15]: "3"
+  - main [ref=f5e17]:
+    - generic [ref=f5e18]:
+      - generic [ref=f5e19]:
+        - heading "Sign in" [level=1] [ref=f5e20]
+        - paragraph [ref=f5e21]: See your orders, saved designs and addresses.
+      - generic [ref=f5e22]:
+        - generic [ref=f5e23]:
+          - generic [ref=f5e24]: Email
+          - textbox "Email" [ref=f5e25]: demon@gmail.com
+        - generic [ref=f5e26]:
+          - generic [ref=f5e27]: Password
+          - textbox "Password" [ref=f5e28]: demon12345678
+        - button "Sign in" [ref=f5e29]
+        - link "Forgot your password?" [ref=f5e30] [cursor=pointer]:
+          - /url: /account/forgot
+      - generic [ref=f5e31]:
+        - text: New here?
+        - link "Create an account" [ref=f5e32] [cursor=pointer]:
+          - /url: /account/register?email=demon%40gmail.com
+  - contentinfo [ref=f5e33]:
+    - generic [ref=f5e34]:
+      - generic [ref=f5e35]:
+        - paragraph [ref=f5e36]: bloom.
+        - paragraph [ref=f5e37]: Fresh bouquets, hand-made in Melbourne and delivered across the city.
+        - paragraph [ref=f5e38]: ABN 00 000 000 000
+      - navigation "Shop" [ref=f5e39]:
+        - paragraph [ref=f5e40]: Shop
+        - link "All bouquets" [ref=f5e41] [cursor=pointer]:
+          - /url: /shop
+        - link "Design your own" [ref=f5e42] [cursor=pointer]:
+          - /url: /builder
+        - link "Delivery information" [ref=f5e43] [cursor=pointer]:
+          - /url: /delivery
+        - link "Your account" [ref=f5e44] [cursor=pointer]:
+          - /url: /account
+      - navigation "Legal" [ref=f5e45]:
+        - paragraph [ref=f5e46]: The fine print
+        - link "Terms & conditions" [ref=f5e47] [cursor=pointer]:
+          - /url: /terms
+        - link "Refunds & substitutions" [ref=f5e48] [cursor=pointer]:
+          - /url: /refunds
+        - link "Privacy policy" [ref=f5e49] [cursor=pointer]:
+          - /url: /privacy
+    - paragraph [ref=f5e50]: Prices in AUD and include GST. Flowers may be substituted with similar ones of equal or greater value.
+  - button "Open Next.js Dev Tools" [ref=f5e56] [cursor=pointer]
+  - alert [ref=f5e60]
