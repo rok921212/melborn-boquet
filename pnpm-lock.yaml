@@ -191,6 +191,9 @@ importers:
       '@neon/env':
         specifier: ^2.1.13
         version: 2.1.13
+      '@neondatabase/serverless':
+        specifier: ^1.2.2
+        version: 1.2.2
     devDependencies:
       prettier:
         specifier: ^3.6.2
@@ -1311,6 +1314,10 @@ packages:
   '@neon/sdk@7.18.0':
     resolution: {integrity: sha512-6P2F65aBRlUN+7NXA/NxpLXaJJ9Q8EmBHH6GoTLzAJX3+aWcRXsjWHhNy9UJC3rbHr+Y0ZCgjFJrknKQo1IdxA==}
     engines: {node: '>=20.19.0'}
+
+  '@neondatabase/serverless@1.2.2':
+    resolution: {integrity: sha512-Zkq+/V9o34IKntqe8c0JMjxQ+MLF/t695x4IXHMKchHk/rn8rqpC1oZ3qouh1UFMDr/nRlrCtSlcsaxTmeclJg==}
+    engines: {node: '>=19.0.0'}
 
   '@next/env@16.4.6':
     resolution: {integrity: sha512-SunBjJ6t+oBtecS3dTjdVuMhUogP5wD/vrGL5EVuQYM1iS4O5ilL51HkiJ3sPjMzRHiCChvr4dbaSJbR7F3lxA==}
@@ -6155,6 +6162,8 @@ snapshots:
   '@neon/sdk@7.17.1': {}
 
   '@neon/sdk@7.18.0': {}
+
+  '@neondatabase/serverless@1.2.2': {}
 
   '@next/env@16.4.6': {}
 

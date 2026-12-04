@@ -12,6 +12,8 @@ export interface AddonDto {
 
 /**
  * Server-side catalogue reads, cached for a few minutes (products change rarely).
+ * Public data only: every fetch uses credentials "omit", so no session can leak into a shared cache entry.
+ * Tags are expired by the API after admin edits / paid orders (app/api/revalidate/route.ts).
  * Returns null for an unknown slug; throws if the API is down (so error.tsx shows, and nothing bad is cached).
  */
 export async function getProduct(slug: string): Promise<ProductDto | null> {
@@ -41,6 +43,7 @@ export async function getAddons(): Promise<AddonDto[]> {
 export async function getFlowerTypeNames(): Promise<string[]> {
   "use cache";
   cacheLife("hours");
+  cacheTag("flower-types");
   const { flowers } = await apiFetch<{ flowers: { flowerTypeName: string }[] }>("/builder/catalogue", {
     credentials: "omit",
   });

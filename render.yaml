@@ -36,6 +36,14 @@ services:
       # --- set these in the Render dashboard (sync: false = not stored in this file) ---
       - key: DATABASE_URL # Neon/Supabase ap-southeast-2, pooled connection string, sslmode=require
         sync: false
+      - key: DATABASE_URL_UNPOOLED # Neon direct (non-pooled) URL, used by `prisma migrate deploy` (prisma.config.ts)
+        sync: false
+      - key: PLACES_API_KEY # Google Places API (New); address lookup returns 503 in production without it
+        sync: false
+      - key: NEON_AUTH_BASE_URL # optional: Neon Auth bridge
+        sync: false
+      - key: NEON_AUTH_JWKS_URL # optional: Neon Auth bridge
+        sync: false
       - key: WEB_ORIGIN # https://www.bloom.com.au
         sync: false
       - key: API_PUBLIC_URL # https://api.bloom.com.au
@@ -51,6 +59,10 @@ services:
       - key: EMAIL_FROM # "Bloom <orders@bloom.com.au>"
         sync: false
       - key: SHOP_EMAIL
+        sync: false
+      - key: WEB_REVALIDATE_URL # https://www.bloom.com.au/api/revalidate (catalogue cache invalidation)
+        sync: false
+      - key: REVALIDATE_SECRET # same value as REVALIDATE_SECRET on the Vercel web project, 32+ chars
         sync: false
       - key: STORAGE_BUCKET
         sync: false

@@ -8,6 +8,7 @@ import { prisma } from "./lib/prisma.js";
 import { LOCAL_UPLOAD_DIR } from "./lib/storage.js";
 import { loadSession } from "./middleware/auth.js";
 import { checkOrigin } from "./middleware/origin.js";
+import { noStoreByDefault } from "./middleware/cacheControl.js";
 import { catalogueRouter } from "./routes/catalogue.js";
 import { deliveryRouter } from "./routes/delivery.js";
 import { publicRouter } from "./routes/public.js";
@@ -62,6 +63,7 @@ export function createApp() {
   });
 
   const v1 = express.Router();
+  v1.use(noStoreByDefault);
   v1.use(loadSession);
   v1.use(checkOrigin);
   v1.use(catalogueRouter);

@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { requireAdmin } from "../../middleware/auth.js";
+import { revalidateWebCache, tagsForAdminPath } from "../../lib/revalidate.js";
 import { adminStatsRouter } from "./stats.js";
 import { adminOrdersRouter } from "./orders.js";
 import { adminStockRouter } from "./stock.js";
@@ -15,6 +16,17 @@ export const adminRouter = Router();
 
 const admin = Router();
 admin.use(requireAdmin);
+// After a successful catalogue/stock write, expire the web app's cached catalogue pages.
+admin.use((req, res, next) => {
+  if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS") return next();
+  const tags = tagsForAdminPath(req.path);
+  if (tags.length) {
+    res.on("finish", () => {
+      if (res.statusCode < 400) void revalidateWebCache(tags);
+    });
+  }
+  next();
+});
 admin.use(adminStatsRouter);
 admin.use(adminOrdersRouter);
 admin.use(adminStockRouter);

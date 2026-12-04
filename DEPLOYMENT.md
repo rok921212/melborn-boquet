@@ -1,5 +1,18 @@
 # Deploying bloom
 
+## Quick start (first deploy)
+
+1. **Neon**: Sydney project → copy the pooled URL (`DATABASE_URL`) and the direct URL (`DATABASE_URL_UNPOOLED`).
+2. **Render**: New → Blueprint → this repo → fill every `sync: false` var (DB URLs, `WEB_ORIGIN`, `API_PUBLIC_URL`,
+   `COOKIE_DOMAIN`, Stripe, Resend, `STORAGE_*`, `PLACES_API_KEY`). The first deploy runs migrations.
+3. **Seed once** from your machine: `DATABASE_URL=<direct url> SEED_ADMIN_EMAIL=… SEED_ADMIN_PASSWORD=… pnpm db:seed`.
+4. **Vercel**: import repo, Root Directory `apps/web`, region `syd1`, set the `NEXT_PUBLIC_*` vars (§7).
+5. **R2** bucket + token + CORS + `assets.` domain (§4); **DNS** `www`/`api`/`assets` + Resend records (§5).
+6. **Stripe** webhook → `https://api.<domain>/v1/webhooks/stripe`, secret into Render; add payment method domain (§6).
+7. Check `curl https://api.<domain>/health` → `{"ok":true}`, then run the smoke test in §8.
+
+Details for each step follow.
+
 Production layout (PROJECT_PLAN §18):
 
 | Part | Host | Notes |
@@ -122,7 +135,8 @@ Also add the Resend DNS records (SPF, DKIM, DMARC) for the sending domain.
 |---|---|---|
 | `NODE_ENV` | yes | `production` (disables dev payment mode, enables `Secure` cookies) |
 | `PORT` | no | `4000` (Render sets `PORT` itself) |
-| `DATABASE_URL` | **yes** | `postgresql://…/bloom?sslmode=require` |
+| `DATABASE_URL` | **yes** | `postgresql://…/bloom?sslmode=require` (Neon: the **pooled** URL) |
+| `DATABASE_URL_UNPOOLED` | Neon | Neon **direct** URL; used only by `prisma migrate deploy` (PgBouncer breaks Prisma Migrate) |
 | `WEB_ORIGIN` | **yes** | `https://www.bloom.com.au` — CORS + origin check + email links |
 | `API_PUBLIC_URL` | prod | `https://api.bloom.com.au` (local-disk upload URLs; default `http://localhost:4000`) |
 | `SESSION_SECRET` | **yes** | ≥ 16 chars, random (`openssl rand -hex 32`) |

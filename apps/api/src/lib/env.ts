@@ -44,6 +44,16 @@ const EnvSchema = z.object({
   GEOCODE_CACHE_TTL_DAYS: z.coerce.number().int().min(0).max(365).default(30),
   /** Exact drop-off pins are removed this many days after an order is finished (privacy). */
   PIN_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(90),
+  /**
+   * Catalogue cache invalidation on the web app (Next.js "use cache" tags). After admin catalogue/stock
+   * edits and paid orders, the API POSTs the affected tags here. Both unset = no-op (pages then refresh
+   * on their cacheLife schedule, a few minutes).
+   */
+  WEB_REVALIDATE_URL: z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? undefined : v), z.string().url().optional()),
+  REVALIDATE_SECRET: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    z.string().min(32, "REVALIDATE_SECRET must be at least 32 characters").optional(),
+  ),
   /** Background jobs (reservation cleanup, low-stock email). Off in tests. */
   RUN_JOBS: z.enum(["true", "false"]).default("true"),
   /** Turns off rate limits for E2E / load tests. Ignored in production. */

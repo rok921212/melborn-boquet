@@ -29,6 +29,7 @@ import { availabilityForDate } from "./delivery.js";
 import { buildQuote } from "./cart.js";
 import { resolveZone, type ZoneResolution } from "./geo.js";
 import { geocodePlace } from "./geocoder.js";
+import { revalidateWebCache, type CacheTag } from "../lib/revalidate.js";
 import type { Prisma } from "../generated/prisma/client.js";
 
 /** Pending orders older than this are cancelled and release their slot. */
@@ -360,6 +361,7 @@ const PAID_LIKE: OrderStatus[] = ["PAID", "IN_PREPARATION", "OUT_FOR_DELIVERY", 
  * (webhook retries, replays) does nothing. Only the Stripe webhook or dev payment mode call this.
  */
 export async function markOrderPaid(orderId: string, paymentIntentId?: string): Promise<{ changed: boolean }> {
+  const touched = new Set<CacheTag>();
   const result = await prisma.$transaction(async (tx) => {
     // Row lock so two concurrent webhook deliveries can't both decrement stock.
     await tx.$queryRaw`SELECT id FROM "Order" WHERE id = ${orderId} FOR UPDATE`;
@@ -380,12 +382,14 @@ export async function markOrderPaid(orderId: string, paymentIntentId?: string): 
         if (size && size.stock !== null) {
           const u = await tx.productSize.update({ where: { id: size.id }, data: { stock: { decrement: item.quantity } } });
           if (u.stock! < 0) negative = true;
+          touched.add("products");
         }
       } else if (item.type === "ADDON" && item.addonId) {
         const addon = await tx.addon.findUnique({ where: { id: item.addonId } });
         if (addon && addon.stock !== null) {
           const u = await tx.addon.update({ where: { id: addon.id }, data: { stock: { decrement: item.quantity } } });
           if (u.stock! < 0) negative = true;
+          touched.add("addons");
         }
       }
     }
@@ -419,6 +423,8 @@ export async function markOrderPaid(orderId: string, paymentIntentId?: string): 
   });
 
   if (result.changed) {
+    // Public pages show "in stock" for product sizes and add-ons; expire them after a decrement.
+    void revalidateWebCache([...touched]);
     const [o, biz, shop] = await Promise.all([emailOrder(orderId), businessInfo(), shopAlertEmail()]);
     if (o) {
       await sendEmail(orderConfirmationEmail(o, biz));
